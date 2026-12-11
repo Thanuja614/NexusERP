@@ -1,6 +1,27 @@
 """Central model metadata registry for Alembic and test schema provisioning."""
 
 from app.db.mixins import Base
+from app.modules.hrm.models import (  # noqa: F401
+    AttendanceRecord,
+    Designation,
+    Employee,
+    EmployeeCompensation,
+    EmployeeDocument,
+    JobApplicant,
+    JobRequisition,
+    LeaveBalance,
+    LeaveRequest,
+    LeaveType,
+    OnboardingTask,
+    PayrollRun,
+    Payslip,
+    PerformanceReview,
+    SalaryStructure,
+    ShiftAssignment,
+    ShiftTemplate,
+    TrainingEnrollment,
+    TrainingProgram,
+)
 from app.modules.iam.models import (  # noqa: F401
     Permission,
     Role,
