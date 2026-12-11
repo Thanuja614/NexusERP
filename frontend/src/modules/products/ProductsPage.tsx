@@ -3,6 +3,7 @@ import { DataTable, type ColumnDef } from "../../components/DataTable";
 import { KpiMetric, PageHeader } from "../../components/PageHeader";
 import { StatusBadge } from "../../components/StatusBadge";
 import { api } from "../../services/apiClient";
+import { PriceQuoteCalculator } from "./PriceQuoteCalculator";
 
 interface ProductItem {
   id: string;
@@ -18,11 +19,13 @@ interface ProductItem {
 export const ProductsPage: React.FC = () => {
   const [products, setProducts] = useState<ProductItem[]>([]);
 
+  const load = async () => {
+    const data = await api.get<ProductItem[]>("/products").catch(() => []);
+    setProducts(data);
+  };
+
   useEffect(() => {
-    void (async () => {
-      const data = await api.get<ProductItem[]>("/products").catch(() => []);
-      setProducts(data);
-    })();
+    void load();
   }, []);
 
   const cols: ColumnDef<ProductItem>[] = [
@@ -46,6 +49,7 @@ export const ProductsPage: React.FC = () => {
         <KpiMetric label="Products" value={products.filter((p) => p.catalog_type === "PRODUCT").length} />
         <KpiMetric label="Services" value={products.filter((p) => p.catalog_type === "SERVICE").length} />
       </div>
+      <PriceQuoteCalculator onCreated={() => void load()} />
       <DataTable
         rows={products}
         columns={cols}

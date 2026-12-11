@@ -3,6 +3,7 @@ import { DataTable, type ColumnDef } from "../../components/DataTable";
 import { KpiMetric, PageHeader } from "../../components/PageHeader";
 import { StatusBadge } from "../../components/StatusBadge";
 import { api } from "../../services/apiClient";
+import { ProjectDetailPanel } from "./ProjectDetailPanel";
 
 interface ProjectItem {
   id: string;
@@ -18,11 +19,13 @@ interface ProjectItem {
 export const ProjectsPage: React.FC = () => {
   const [projects, setProjects] = useState<ProjectItem[]>([]);
 
+  const load = async () => {
+    const data = await api.get<ProjectItem[]>("/projects").catch(() => []);
+    setProjects(data);
+  };
+
   useEffect(() => {
-    void (async () => {
-      const data = await api.get<ProjectItem[]>("/projects").catch(() => []);
-      setProjects(data);
-    })();
+    void load();
   }, []);
 
   const cols: ColumnDef<ProjectItem>[] = [
@@ -50,6 +53,7 @@ export const ProjectsPage: React.FC = () => {
           value={`$${projects.reduce((acc, p) => acc + Number(p.contract_value), 0).toFixed(2)}`}
         />
       </div>
+      <ProjectDetailPanel onCreated={() => void load()} />
       <DataTable rows={projects} columns={cols} getRowKey={(r) => r.id} searchFields={(r) => `${r.project_code} ${r.name}`} filterKey={(r) => r.status} />
     </div>
   );
