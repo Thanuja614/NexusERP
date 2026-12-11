@@ -6,6 +6,7 @@ import { KpiMetric, PageHeader } from "../../components/PageHeader";
 import { StatusBadge } from "../../components/StatusBadge";
 import { api } from "../../services/apiClient";
 import type { InventoryItem } from "../../types/erp";
+import { StockTransferAdjustmentPanel } from "./StockTransferAdjustmentPanel";
 
 interface ValuationResp {
   total_inventory_value: string;
@@ -138,6 +139,8 @@ export const InventoryPage: React.FC = () => {
           </div>
         ))}
       </div>
+
+      <StockTransferAdjustmentPanel items={items} onDone={() => void load()} />
 
       <DataTable
         rows={items}

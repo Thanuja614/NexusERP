@@ -5,6 +5,7 @@ import { KpiMetric, PageHeader } from "../../components/PageHeader";
 import { StatusBadge } from "../../components/StatusBadge";
 import { api } from "../../services/apiClient";
 import type { PurchaseOrder } from "../../types/erp";
+import { RFQComparisonPanel } from "./RFQComparisonPanel";
 
 interface VendorItem {
   id: string;
@@ -92,6 +93,8 @@ export const ProcurementPage: React.FC = () => {
         <KpiMetric label="Purchase Requisitions" value={reqs.length} />
         <KpiMetric label="Purchase Orders" value={orders.length} />
       </div>
+
+      <RFQComparisonPanel onVendorCreated={() => void load()} />
 
       <h2 className="text-sm font-semibold text-slate-800">Purchase Orders</h2>
       <DataTable rows={orders} columns={poCols} getRowKey={(r) => r.id} searchFields={(r) => r.po_number} filterKey={(r) => r.status} />
