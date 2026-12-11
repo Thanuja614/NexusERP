@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import FastAPI, Request, status
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -140,7 +141,7 @@ def register_exception_handlers(app: FastAPI) -> None:
                 detail="One or more request parameters failed schema validation.",
                 error_code="REQUEST_VALIDATION_ERROR",
                 instance=str(request.url.path),
-                metadata={"errors": exc.errors()},
+                metadata={"errors": jsonable_encoder(exc.errors())},
             ),
         )
 
