@@ -12,8 +12,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
+from app.core.scheduler import scheduler_registry
 from app.core.tenancy import TenantContext
 from app.db.session import get_db
+from app.modules.enterprise.data_import_service import EnterpriseDataImportService
 from app.modules.enterprise.models import (
     BackupSnapshot,
     ComplianceRiskItem,
@@ -512,3 +514,51 @@ def list_custom_fields(
         {"id": str(r.id), "entity_type": r.entity_type, "field_key": r.field_key, "label": r.label, "field_type": r.field_type, "is_required": r.is_required}
         for r in rows
     ]
+
+
+class CsvImportRequest(BaseModel):
+    csv_content: str = Field(..., min_length=5)
+    dry_run: bool = True
+
+
+@router.post("/imports/customers")
+def import_customers_csv(
+    payload: CsvImportRequest,
+    tenant: TenantContext = Depends(require_permissions("enterprise:write")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return EnterpriseDataImportService(db).import_customers_csv(tenant, payload.csv_content, dry_run=payload.dry_run)
+
+
+@router.post("/imports/inventory-items")
+def import_inventory_items_csv(
+    payload: CsvImportRequest,
+    tenant: TenantContext = Depends(require_permissions("enterprise:write")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return EnterpriseDataImportService(db).import_inventory_items_csv(tenant, payload.csv_content, dry_run=payload.dry_run)
+
+
+@router.get("/scheduler/jobs")
+def list_scheduled_jobs(
+    tenant: TenantContext = Depends(require_permissions("enterprise:read")),
+) -> list[dict[str, Any]]:
+    return scheduler_registry.list_jobs()
+
+
+@router.post("/scheduler/jobs/{job_name}/toggle")
+def toggle_scheduled_job(
+    job_name: str,
+    enabled: bool = Query(...),
+    tenant: TenantContext = Depends(require_permissions("enterprise:write")),
+) -> dict[str, Any]:
+    return scheduler_registry.toggle_job(job_name, enabled)
+
+
+@router.post("/scheduler/jobs/{job_name}/run")
+def run_scheduled_job_now(
+    job_name: str,
+    tenant: TenantContext = Depends(require_permissions("enterprise:write")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return scheduler_registry.run_job_now(job_name, db, tenant)
