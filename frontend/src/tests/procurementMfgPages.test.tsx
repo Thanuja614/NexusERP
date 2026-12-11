@@ -8,7 +8,7 @@ import { SupportPage } from "../modules/support/SupportPage";
 
 describe("Operations, Manufacturing, Catalog & Support Pages", () => {
   it("renders ProcurementPage KPIs and purchase order grid", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify([]), { status: 200 }));
+    vi.spyOn(globalThis, "fetch").mockImplementation(() => Promise.resolve(new Response(JSON.stringify([]), { status: 200 })));
     render(<ProcurementPage />);
     await waitFor(() => {
       expect(screen.getByText(/Procurement & Vendor Management/i)).toBeInTheDocument();
@@ -17,7 +17,7 @@ describe("Operations, Manufacturing, Catalog & Support Pages", () => {
   });
 
   it("renders ManufacturingPage BOM and work orders header", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify([]), { status: 200 }));
+    vi.spyOn(globalThis, "fetch").mockImplementation(() => Promise.resolve(new Response(JSON.stringify([]), { status: 200 })));
     render(<ManufacturingPage />);
     await waitFor(() => {
       expect(screen.getByText("BOMs, MRP & Production Execution")).toBeInTheDocument();
@@ -26,7 +26,7 @@ describe("Operations, Manufacturing, Catalog & Support Pages", () => {
   });
 
   it("renders ProductsPage, ProjectsPage, and SupportPage headers", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify([]), { status: 200 }));
+    vi.spyOn(globalThis, "fetch").mockImplementation(() => Promise.resolve(new Response(JSON.stringify([]), { status: 200 })));
     render(<ProductsPage />);
     render(<ProjectsPage />);
     render(<SupportPage />);
