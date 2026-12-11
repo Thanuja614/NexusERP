@@ -95,7 +95,7 @@ def test_cross_organization_tenant_isolation(db_session: Session, client: TestCl
     repo = TenantBaseRepository(db_session, Company, tenant_a_uuid)
     try:
         repo.get_by_id(uuid.UUID(company_b_id))
-        assert False, "Expected TenantIsolationError when org A accesses org B company"
+        raise AssertionError("Expected TenantIsolationError when org A accesses org B company")
     except TenantIsolationError:
         pass
     assert tenant_a.organization_id != ctx_b["token_data"]["organization_id"]
@@ -127,7 +127,7 @@ def test_fiscal_periods_period_locking_and_fx_conversion(client: TestClient, db_
             uuid.UUID(company_id),
             date.fromisoformat(jan_period["start_date"]),
         )
-        assert False, "Locked accounting period must reject postings"
+        raise AssertionError("Locked accounting period must reject postings")
     except BusinessRuleViolationError:
         pass
 
@@ -183,7 +183,7 @@ def test_local_storage_security_and_sample_seeder(tmp_path, db_session: Session,
             content=b"MZ",
             content_type="application/octet-stream",
         )
-        assert False, "Executable uploads must be rejected"
+        raise AssertionError("Executable uploads must be rejected")
     except BusinessRuleViolationError:
         pass
 

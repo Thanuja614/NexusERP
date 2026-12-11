@@ -98,6 +98,6 @@ def test_negative_stock_and_reservation_guards_and_transfer(client: InProcessASG
     assert rec.status_code == 200
     assert rec.json()["status"] == "RECEIVED"
 
-    levels = {l["warehouse_id"]: l for l in client.get(f"/api/v1/inventory/stock-levels?item_id={sku['id']}", headers=headers).json()}
+    levels = {lvl["warehouse_id"]: lvl for lvl in client.get(f"/api/v1/inventory/stock-levels?item_id={sku['id']}", headers=headers).json()}
     assert float(levels[wh1["id"]]["quantity_on_hand"]) == 16.0
     assert float(levels[wh2["id"]]["quantity_on_hand"]) == 4.0

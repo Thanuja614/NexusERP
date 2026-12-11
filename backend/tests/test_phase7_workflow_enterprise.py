@@ -12,7 +12,6 @@ def test_workflow_auto_reorder_pr_multi_level_approval_and_notifications(
 ) -> None:
     ctx = register_and_login(client, org_code="WFORG", username="wf_admin")
     headers = ctx["headers"]
-    company_id = ctx["org_data"]["company"]["id"]
 
     # Create item below reorder level
     item = client.post(
