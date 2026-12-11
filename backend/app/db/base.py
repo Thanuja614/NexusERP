@@ -44,6 +44,18 @@ from app.modules.iam.models import (  # noqa: F401
     UserRole,
     UserSession,
 )
+from app.modules.inventory.models import (  # noqa: F401
+    InventoryItem,
+    InventoryReconciliation,
+    ProductCategory,
+    SerialNumber,
+    StockBatch,
+    StockLevel,
+    StockMovement,
+    StockTransfer,
+    Warehouse,
+    WarehouseZone,
+)
 from app.modules.organization.models import (  # noqa: F401
     AccountingPeriod,
     Branch,
@@ -54,6 +66,16 @@ from app.modules.organization.models import (  # noqa: F401
     EnterpriseConfigEntry,
     FiscalYear,
     Organization,
+)
+from app.modules.procurement.models import (  # noqa: F401
+    GoodsReceiptNote,
+    PurchaseOrder,
+    PurchaseOrderLine,
+    PurchaseRequisition,
+    RequestForQuotation,
+    Vendor,
+    VendorContract,
+    VendorQuotation,
 )
 
 __all__ = ["Base"]
