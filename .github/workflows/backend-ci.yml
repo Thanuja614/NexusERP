@@ -1,0 +1,53 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: nexuserp
+          POSTGRES_PASSWORD: nexuserp_ci_password
+          POSTGRES_DB: nexuserp_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+    env:
+      APP_ENV: test
+      DATABASE_URL: postgresql+psycopg://nexuserp:nexuserp_ci_password@localhost:5432/nexuserp_ci
+      REDIS_URL: redis://localhost:6379/0
+      SECRET_KEY: ci-ephemeral-signing-key-not-for-production-32bytes
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Run Ruff lint checks
+        run: ruff check app tests
+      - name: Verify Alembic migrations
+        run: alembic upgrade head
+      - name: Run Pytest suite with coverage
+        run: pytest --cov=app --cov-report=term-missing
