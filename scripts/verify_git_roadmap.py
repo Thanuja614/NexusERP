@@ -19,28 +19,40 @@ def run_git(args: list[str], cwd: Path = ROOT) -> str:
 def verify_roadmap(clone_dir: Path | None = None) -> dict[str, object]:
     main_sha = run_git(["rev-parse", "main"])
     dev_sha = run_git(["rev-parse", "develop"])
-    total_commits = int(run_git(["rev-list", "--count", "develop"]))
-    ahead_of_main = int(run_git(["rev-list", "--count", "main..develop"]))
-    branches = sorted(
-        b.strip().lstrip("* ")
-        for b in run_git(["branch", "--list", "feat/*"]).splitlines()
-        if b.strip()
-    )
 
-    shas = run_git(["rev-list", "--reverse", "main..develop"]).splitlines()
+    # Single fast git call yielding commit SHA, parents, and changed-file summary
+    log_raw = run_git(["log", "--reverse", "--format=__COMMIT__%H|%P", "--shortstat", "main..develop"])
+    shas: list[str] = []
     empty_commits: list[str] = []
     linear_chain_verified = True
     prev_sha = main_sha
-    for sha in shas:
-        parents = run_git(["show", "-s", "--format=%P", sha]).split()
+
+    blocks = [b for b in log_raw.split("__COMMIT__") if b.strip()]
+    for block in blocks:
+        lines = [ln.strip() for ln in block.splitlines() if ln.strip()]
+        header = lines[0]
+        sha, _, parents_raw = header.partition("|")
+        parents = parents_raw.split()
+        shas.append(sha)
         if parents != [prev_sha]:
             linear_chain_verified = False
         prev_sha = sha
-        stat = run_git(["show", "--stat", "--format=", sha])
-        if not stat.strip():
+        has_stat = any("file" in ln and "changed" in ln for ln in lines[1:])
+        if not has_stat:
             empty_commits.append(sha)
 
-    branch_shas = {run_git(["rev-parse", br]): br for br in branches}
+    refs_raw = run_git(["for-each-ref", "--format=%(objectname) %(refname:short)", "refs/heads/feat/"])
+    branches: list[str] = []
+    branch_shas: dict[str, str] = {}
+    for line in refs_raw.splitlines():
+        if not line.strip():
+            continue
+        sha, _, br = line.partition(" ")
+        branches.append(br)
+        branch_shas[sha] = br
+    branches.sort()
+
+    total_commits = int(run_git(["rev-list", "--count", "develop"]))
     branches_on_chain = sum(1 for sha in shas if sha in branch_shas)
 
     merged_count = 0
@@ -67,7 +79,7 @@ def verify_roadmap(clone_dir: Path | None = None) -> dict[str, object]:
         "main_sha": main_sha[:10],
         "develop_sha": dev_sha[:10],
         "total_develop_commits": total_commits,
-        "commits_ahead_of_main": ahead_of_main,
+        "commits_ahead_of_main": len(shas),
         "feature_branch_count": len(branches),
         "branches_verified_on_chain": branches_on_chain,
         "strict_linear_ancestry": linear_chain_verified,
@@ -78,7 +90,9 @@ def verify_roadmap(clone_dir: Path | None = None) -> dict[str, object]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify local PR branch sequence on NexusERP")
-    parser.add_argument("--clone-dir", type=Path, default=None, help="Optional scratch directory to simulate sequential --no-ff merges")
+    parser.add_argument(
+        "--clone-dir", type=Path, default=None, help="Optional scratch directory to simulate sequential --no-ff merges"
+    )
     args = parser.parse_args()
 
     result = verify_roadmap(clone_dir=args.clone_dir)
