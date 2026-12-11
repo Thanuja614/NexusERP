@@ -53,6 +53,7 @@ from app.modules.hrm.schemas import (
     TrainingProgramCreate,
 )
 from app.modules.hrm.service import HRMService
+from app.modules.hrm.shift_roster_service import ShiftRosterService
 from app.modules.iam.dependencies import get_current_tenant, require_permissions
 
 router = APIRouter(prefix="/hrm", tags=["Human Resource Management"])
@@ -378,3 +379,16 @@ def get_ess_summary(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     return HRMService(db).get_ess_summary(tenant)
+
+
+@router.get("/roster/audit")
+def audit_shift_roster_and_overtime(
+    start_date: date = Query(...),
+    end_date: date = Query(...),
+    overtime_alert_threshold: Decimal = Query(default=Decimal("20.00"), ge=0),
+    tenant: TenantContext = Depends(require_permissions("hrm.employee:read")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return ShiftRosterService(db).audit_roster_and_overtime(
+        tenant, start_date, end_date, overtime_alert_threshold=overtime_alert_threshold
+    )
