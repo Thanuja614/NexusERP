@@ -42,7 +42,7 @@ def seed_phase1_sample_enterprise(db: Session) -> dict[str, Any]:
             default_currency="USD",
             timezone="America/New_York",
             locale="en-US",
-            admin_email="admin@meridian-sample.local",
+            admin_email="admin@meridian.example.com",
             admin_username="meridian_admin",
             admin_full_name="Elena Vance (Sample Admin)",
             admin_password="SamplePassword123!",
@@ -184,10 +184,10 @@ def seed_phase1_sample_enterprise(db: Session) -> dict[str, Any]:
 
     iam = IAMService(db)
     for uname, email, fname, role in (
-        ("cfo_marcus", "marcus.chen@meridian-sample.local", "Marcus Chen (Sample CFO)", "FINANCE_CONTROLLER"),
-        ("hr_priya", "priya.nair@meridian-sample.local", "Priya Nair (Sample HR)", "HR_MANAGER"),
-        ("inv_david", "david.ross@meridian-sample.local", "David Ross (Sample SCM)", "INVENTORY_MANAGER"),
-        ("sales_sofia", "sofia.lopez@meridian-sample.local", "Sofia Lopez (Sample Sales)", "SALES_MANAGER"),
+        ("cfo_marcus", "marcus.chen@meridian.example.com", "Marcus Chen (Sample CFO)", "FINANCE_CONTROLLER"),
+        ("hr_priya", "priya.nair@meridian.example.com", "Priya Nair (Sample HR)", "HR_MANAGER"),
+        ("inv_david", "david.ross@meridian.example.com", "David Ross (Sample SCM)", "INVENTORY_MANAGER"),
+        ("sales_sofia", "sofia.lopez@meridian.example.com", "Sofia Lopez (Sample Sales)", "SALES_MANAGER"),
     ):
         iam.create_user(
             tenant,

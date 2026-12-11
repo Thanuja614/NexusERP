@@ -67,7 +67,7 @@ class ConflictError(NexusERPException):
 
 
 class BusinessRuleViolationError(NexusERPException):
-    status_code = status.HTTP_422_UNPROCESSABLE_ENTITY
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
     error_code = "BUSINESS_RULE_VIOLATION"
     title = "Business Rule Violation"
 
@@ -133,9 +133,9 @@ def register_exception_handlers(app: FastAPI) -> None:
         request: Request, exc: RequestValidationError
     ) -> JSONResponse:
         return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content=_build_problem_payload(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 title="Validation Failed",
                 detail="One or more request parameters failed schema validation.",
                 error_code="REQUEST_VALIDATION_ERROR",

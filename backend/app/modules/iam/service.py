@@ -24,7 +24,7 @@ from app.core.security import (
     verify_password,
 )
 from app.core.tenancy import TenantContext
-from app.db.mixins import utcnow
+from app.db.mixins import ensure_utc, utcnow
 from app.modules.iam.models import (
     Permission,
     Role,
@@ -187,10 +187,11 @@ class IAMService:
                 ip_address=ip_address,
                 summary=f"Failed login attempt for unknown identifier '{normalized}'.",
             )
+            self.db.commit()
             raise AuthenticationError("Invalid organization, username/email, or password.")
 
         now = utcnow()
-        if user.locked_until and user.locked_until.replace(tzinfo=now.tzinfo) > now:
+        if user.locked_until and ensure_utc(user.locked_until) > now:
             raise AuthenticationError(
                 "Account is temporarily locked due to repeated failed login attempts.",
                 error_code="AUTH_ACCOUNT_LOCKED",
@@ -214,7 +215,7 @@ class IAMService:
                 summary="Incorrect password supplied.",
                 metadata={"failed_attempts": user.failed_login_attempts},
             )
-            self.db.flush()
+            self.db.commit()
             raise AuthenticationError("Invalid organization, username/email, or password.")
 
         user.failed_login_attempts = 0
@@ -280,7 +281,7 @@ class IAMService:
             session is None
             or session.user_id != user_id
             or session.revoked_at is not None
-            or session.expires_at.replace(tzinfo=now.tzinfo) < now
+            or ensure_utc(session.expires_at) < now
         ):
             raise AuthenticationError("Refresh session is invalid or expired.")
         if session.refresh_token_hash != hash_token_identifier(refresh_token):
@@ -295,7 +296,7 @@ class IAMService:
                 ip_address=ip_address,
                 summary="Refresh token mismatch detected; session forcibly revoked.",
             )
-            self.db.flush()
+            self.db.commit()
             raise AuthenticationError("Refresh token invalid; session revoked.")
 
         user = self.db.get(User, user_id)
