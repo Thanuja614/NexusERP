@@ -36,7 +36,7 @@ export const ReportsPage: React.FC = () => {
   };
 
   const createBackup = async () => {
-    const code = `SNAP-${new Date().toISOString().replace(/[-:T.Z]/g, "").slice(0, 12)}`;
+    const code = `SNAP-${new Date().toISOString().replace(/[^0-9]/g, "").slice(0, 12)}`;
     await api.post(`/enterprise/backups/snapshot?snapshot_code=${code}`);
     await loadBackups();
   };
