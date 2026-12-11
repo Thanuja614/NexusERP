@@ -17,17 +17,10 @@ from app.modules.hrm.models import (
     AttendanceRecord,
     Designation,
     Employee,
-    JobApplicant,
-    JobRequisition,
     LeaveRequest,
-    LeaveType,
     OnboardingTask,
     PayrollRun,
-    PerformanceReview,
-    SalaryStructure,
     ShiftTemplate,
-    TrainingEnrollment,
-    TrainingProgram,
 )
 from app.modules.hrm.schemas import (
     AttendanceRecordUpsert,

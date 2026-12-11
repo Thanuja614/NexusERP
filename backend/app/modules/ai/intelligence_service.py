@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import uuid
 from datetime import date, timedelta
-from decimal import Decimal
 from typing import Any
 
 import numpy as np
@@ -15,7 +14,13 @@ from sqlalchemy.orm import Session
 
 from app.core.tenancy import TenantContext
 from app.modules.finance.ap_ar_service import FinanceOperationsService
-from app.modules.finance.models import Account, ExpenseClaim, FinancialInvoice, JournalEntry, JournalEntryLine
+from app.modules.finance.models import (
+    Account,
+    ExpenseClaim,
+    FinancialInvoice,
+    JournalEntry,
+    JournalEntryLine,
+)
 from app.modules.hrm.models import (
     AttendanceRecord,
     Employee,
@@ -125,7 +130,7 @@ class DomainIntelligenceService:
             amounts = np.array([float(c.amount) for c in claims])
             med = float(np.median(amounts))
             mad = float(np.median(np.abs(amounts - med))) or float(np.std(amounts)) or 1.0
-            for c, amt in zip(claims, amounts):
+            for c, amt in zip(claims, amounts, strict=True):
                 robust_z = abs(amt - med) / (1.4826 * mad) if mad > 0 else 0.0
                 if robust_z >= 2.5:
                     unusual_expenses.append(

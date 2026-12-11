@@ -333,7 +333,7 @@ class ProcurementService:
             raise ConflictError(f"GRN '{payload.grn_number}' already exists.")
 
         inv_svc = InventoryService(self.db)
-        po_line_map = {l.id: l for l in po.lines}
+        po_line_map = {line_item.id: line_item for line_item in po.lines}
         received_value = Decimal("0.00")
         total_rejected = Decimal("0.000")
         grn_lines_payload = []
@@ -380,7 +380,7 @@ class ProcurementService:
                 }
             )
 
-        all_received = all(l.received_quantity >= l.ordered_quantity for l in po.lines)
+        all_received = all(line_item.received_quantity >= line_item.ordered_quantity for line_item in po.lines)
         po.status = "RECEIVED" if all_received else "PARTIALLY_RECEIVED"
         qc_status = "PARTIAL_REJECT" if total_rejected > 0 else "PASSED"
 

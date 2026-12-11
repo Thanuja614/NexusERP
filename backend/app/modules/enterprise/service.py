@@ -19,26 +19,20 @@ from app.core.tenancy import TenantContext
 from app.db.mixins import utcnow
 from app.modules.enterprise.models import (
     BackupSnapshot,
-    ComplianceRiskItem,
-    ContractDocument,
-    CustomFieldDefinition,
-    EnterpriseNotification,
     FixedAsset,
     FleetVehicle,
-    KnowledgeArticle,
     LogisticsShipment,
     LoyaltyAccount,
     MaintenanceOrder,
-    ReportTemplate,
     SubscriptionPlan,
 )
 from app.modules.finance.ap_ar_service import FinanceOperationsService
 from app.modules.finance.ledger_service import GeneralLedgerService
-from app.modules.finance.models import Account, FinancialInvoice, JournalEntry
+from app.modules.finance.models import FinancialInvoice, JournalEntry
 from app.modules.finance.schemas import FinancialInvoiceCreate, JournalEntryCreate, JournalLineInput
 from app.modules.hrm.models import Employee
 from app.modules.inventory.models import InventoryItem
-from app.modules.sales_crm.models import Customer, SalesOrder
+from app.modules.sales_crm.models import Customer
 
 
 class EnterpriseOperationsService:
