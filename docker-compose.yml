@@ -1,0 +1,68 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nexuserp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_strong_db_password}
+      POSTGRES_DB: ${POSTGRES_DB:-nexuserp}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nexuserp} -d ${POSTGRES_DB:-nexuserp}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      DEBUG: ${DEBUG:-false}
+      SECRET_KEY: ${SECRET_KEY:-replace-with-cryptographically-random-64-byte-secret-key-before-deploy}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-nexuserp}:${POSTGRES_PASSWORD:-changeme_strong_db_password}@postgres:5432/${POSTGRES_DB:-nexuserp}
+      REDIS_URL: redis://redis:6379/0
+      ENABLE_REDIS: "true"
+      LOCAL_STORAGE_PATH: /app/storage
+      CORS_ORIGINS: '["http://localhost","http://localhost:5173"]'
+    volumes:
+      - erp_storage:/app/storage
+    ports:
+      - "8000:8000"
+    command: >
+      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+
+volumes:
+  postgres_data:
+  redis_data:
+  erp_storage:
