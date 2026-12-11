@@ -31,6 +31,7 @@ from app.modules.inventory.schemas import (
     WarehouseCreate,
     WarehouseResponse,
 )
+from app.modules.inventory.abc_xyz_service import InventoryABCXYZService
 from app.modules.inventory.service import InventoryService
 
 router = APIRouter(prefix="/inventory", tags=["Inventory & Warehouse"])
@@ -234,3 +235,12 @@ def get_valuation_summary(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     return InventoryService(db).get_valuation_summary(tenant)
+
+
+@router.get("/analytics/abc-xyz")
+def get_abc_xyz_classification(
+    lookback_days: int = Query(default=90, ge=7, le=365),
+    tenant: TenantContext = Depends(require_permissions("inventory:read")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return InventoryABCXYZService(db).classify_abc_xyz(tenant, lookback_days=lookback_days)
