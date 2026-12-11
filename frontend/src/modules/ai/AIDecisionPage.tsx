@@ -13,6 +13,7 @@ import { useAuthStore } from "../../app/authStore";
 import { KpiMetric, PageHeader } from "../../components/PageHeader";
 import { StatusBadge } from "../../components/StatusBadge";
 import { api } from "../../services/apiClient";
+import { DemandForecastExplorer } from "./DemandForecastExplorer";
 
 export const AIDecisionPage: React.FC = () => {
   const { activeCompanyId } = useAuthStore();
@@ -158,6 +159,8 @@ export const AIDecisionPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <DemandForecastExplorer />
 
       <div className="erp-card p-4">
         <h3 className="mb-2 text-sm font-semibold text-slate-800">IsolationForest Anomaly Alerts</h3>
