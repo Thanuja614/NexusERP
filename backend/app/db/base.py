@@ -1,6 +1,19 @@
 """Central model metadata registry for Alembic and test schema provisioning."""
 
 from app.db.mixins import Base
+from app.modules.finance.models import (  # noqa: F401
+    Account,
+    BankAccount,
+    BankStatementLine,
+    BudgetAllocation,
+    ExpenseClaim,
+    FinancialInvoice,
+    IncomeRecord,
+    JournalEntry,
+    JournalEntryLine,
+    PaymentRecord,
+    TaxCode,
+)
 from app.modules.hrm.models import (  # noqa: F401
     AttendanceRecord,
     Designation,
