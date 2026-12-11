@@ -1,0 +1,34 @@
+name: Security, OpenAPI & E2E Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  schema-and-security-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        working-directory: backend
+        run: pip install -r requirements-dev.txt
+      - name: Verify OpenAPI schema export and balanced seed
+        working-directory: backend
+        env:
+          APP_ENV: test
+          DATABASE_URL: sqlite:///./ci_verify.db
+          SECRET_KEY: ci-verification-signing-key-placeholder-32bytes
+        run: |
+          python -m app.cli init-db
+          python -m app.cli seed-demo
+          python -m app.cli check-ledger
+          python -m app.cli export-openapi --out /tmp/openapi.json
+      - name: Run security & cross-tenant isolation suites
+        working-directory: backend
+        run: |
+          pytest -v tests/test_security_headers_cors.py tests/test_rate_limiting.py tests/test_jwt_tampering_expiry.py tests/test_sqli_xss_payload_safety.py tests/test_file_upload_security.py tests/test_cross_tenant_finance_inventory.py tests/test_cross_tenant_hrm_sales_mfg.py tests/test_cross_tenant_ai_workflow_enterprise.py tests/test_rbac_separation_of_duties.py
