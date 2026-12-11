@@ -6,6 +6,21 @@ from app.modules.ai.models import (  # noqa: F401
     AIInsightLog,
     AIPredictionRecord,
 )
+from app.modules.enterprise.models import (  # noqa: F401
+    BackupSnapshot,
+    ComplianceRiskItem,
+    ContractDocument,
+    CustomFieldDefinition,
+    EnterpriseNotification,
+    FixedAsset,
+    FleetVehicle,
+    KnowledgeArticle,
+    LogisticsShipment,
+    LoyaltyAccount,
+    MaintenanceOrder,
+    ReportTemplate,
+    SubscriptionPlan,
+)
 from app.modules.finance.models import (  # noqa: F401
     Account,
     BankAccount,
@@ -117,6 +132,12 @@ from app.modules.support.models import (  # noqa: F401
     SLAPolicy,
     SupportTicket,
     TicketComment,
+)
+from app.modules.workflow.models import (  # noqa: F401
+    WorkflowApprovalTask,
+    WorkflowAuditLog,
+    WorkflowDefinition,
+    WorkflowInstance,
 )
 
 __all__ = ["Base"]
