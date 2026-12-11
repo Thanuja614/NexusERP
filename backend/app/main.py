@@ -13,6 +13,7 @@ from app.api.v1.router import api_v1_router
 from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import RequestLoggingMiddleware, configure_logging, get_logger
+from app.core.metrics import MetricsMiddleware, metrics_router
 from app.core.rate_limit import RateLimitMiddleware
 from app.core.security_headers import SecurityHeadersMiddleware
 from app.db.session import get_db
@@ -49,6 +50,7 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
     app.add_middleware(RateLimitMiddleware)
+    app.add_middleware(MetricsMiddleware)
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(RequestLoggingMiddleware)
     register_exception_handlers(app)
@@ -62,6 +64,7 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
         db.execute(text("SELECT 1"))
         return {"status": "ready", "database": "connected"}
 
+    app.include_router(metrics_router)
     app.include_router(api_v1_router, prefix=settings.API_V1_PREFIX)
     return app
 
