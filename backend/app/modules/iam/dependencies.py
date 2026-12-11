@@ -14,7 +14,7 @@ from app.core.exceptions import AuthenticationError, AuthorizationError
 from app.core.logging import actor_id_ctx, organization_id_ctx
 from app.core.security import decode_jwt_token
 from app.core.tenancy import TenantContext
-from app.db.mixins import utcnow
+from app.db.mixins import ensure_utc, utcnow
 from app.db.session import get_db
 from app.modules.iam.models import Permission, Role, RolePermission, User, UserRole, UserSession
 
@@ -42,7 +42,7 @@ def get_current_user_and_tenant(
         raise AuthenticationError("Token organization claim mismatch.")
 
     session = db.get(UserSession, session_id)
-    if session is None or session.revoked_at is not None or session.expires_at < utcnow():
+    if session is None or session.revoked_at is not None or ensure_utc(session.expires_at) < utcnow():
         raise AuthenticationError("Session has expired or been revoked.", error_code="SESSION_REVOKED")
 
     perm_stmt = (

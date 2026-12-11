@@ -81,7 +81,7 @@ def test_rbac_permission_enforcement_and_custom_roles(client: TestClient) -> Non
         "/api/v1/iam/users",
         headers=admin_headers,
         json={
-            "email": "emp@rbac.test",
+            "email": "emp@rbac.example.com",
             "username": "std_emp",
             "full_name": "Standard Employee",
             "password": "EmpPassword123!",
