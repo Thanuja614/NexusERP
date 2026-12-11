@@ -4,6 +4,7 @@ import { KpiMetric, PageHeader } from "../../components/PageHeader";
 import { StatusBadge } from "../../components/StatusBadge";
 import { api } from "../../services/apiClient";
 import type { SalesOrder } from "../../types/erp";
+import { LeadConversionOrderPanel } from "./LeadConversionOrderPanel";
 
 interface OpportunityItem {
   id: string;
@@ -80,6 +81,8 @@ export const SalesPage: React.FC = () => {
         <KpiMetric label="Weighted Pipeline" value={`$${analytics?.weighted_pipeline_value ?? "0.00"}`} />
         <KpiMetric label="Booked Sales Orders" value={`$${analytics?.total_sales_orders_value ?? "0.00"}`} />
       </div>
+
+      <LeadConversionOrderPanel onUpdated={() => void load()} />
 
       <h2 className="text-sm font-semibold text-slate-800">Sales Orders</h2>
       <DataTable rows={orders} columns={soCols} getRowKey={(r) => r.id} searchFields={(r) => r.order_number} filterKey={(r) => r.status} />

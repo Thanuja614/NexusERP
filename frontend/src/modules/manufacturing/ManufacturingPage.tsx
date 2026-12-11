@@ -4,6 +4,7 @@ import { KpiMetric, PageHeader } from "../../components/PageHeader";
 import { StatusBadge } from "../../components/StatusBadge";
 import { api } from "../../services/apiClient";
 import type { WorkOrder } from "../../types/erp";
+import { MRPWorkOrderPanel } from "./MRPWorkOrderPanel";
 
 interface BomItem {
   id: string;
@@ -68,6 +69,7 @@ export const ManufacturingPage: React.FC = () => {
         <KpiMetric label="In-Progress Work Orders" value={workOrders.filter((w) => w.status === "IN_PROGRESS").length} />
         <KpiMetric label="Completed Work Orders" value={workOrders.filter((w) => w.status === "COMPLETED").length} />
       </div>
+      <MRPWorkOrderPanel boms={boms} />
       <DataTable rows={workOrders} columns={woCols} getRowKey={(r) => r.id} searchFields={(r) => r.wo_number} filterKey={(r) => r.status} />
     </div>
   );

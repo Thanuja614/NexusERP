@@ -4,6 +4,7 @@ import { KpiMetric, PageHeader } from "../../components/PageHeader";
 import { StatusBadge } from "../../components/StatusBadge";
 import { api } from "../../services/apiClient";
 import type { SupportTicket } from "../../types/erp";
+import { TicketDetailPanel } from "./TicketDetailPanel";
 
 export const SupportPage: React.FC = () => {
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
@@ -69,6 +70,7 @@ export const SupportPage: React.FC = () => {
         <KpiMetric label="SLA Compliance" value={`${stats?.sla_compliance_percent ?? 100}%`} />
         <KpiMetric label="MTTR (Minutes)" value={stats?.mean_time_to_resolve_minutes ?? 0} />
       </div>
+      <TicketDetailPanel onCreated={() => void load()} />
       <DataTable rows={tickets} columns={cols} getRowKey={(r) => r.id} searchFields={(r) => `${r.ticket_number} ${r.subject}`} filterKey={(r) => r.status} />
     </div>
   );
