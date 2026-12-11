@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+}
+
+.erp-card {
+  @apply bg-white border border-slate-200 rounded-md shadow-sm;
+}
+
+.erp-input {
+  @apply w-full rounded border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-enterprise-500 focus:outline-none focus:ring-1 focus:ring-enterprise-500;
+}
+
+.erp-btn-primary {
+  @apply inline-flex items-center justify-center gap-1.5 rounded bg-enterprise-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-enterprise-700 disabled:opacity-50 transition-colors;
+}
+
+.erp-btn-secondary {
+  @apply inline-flex items-center justify-center gap-1.5 rounded border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 transition-colors;
+}
