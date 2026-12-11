@@ -6,6 +6,9 @@ import { KpiMetric, PageHeader } from "../../components/PageHeader";
 import { StatusBadge } from "../../components/StatusBadge";
 import { api, ApiError } from "../../services/apiClient";
 import type { Account, FinancialInvoice, JournalEntry } from "../../types/erp";
+import { APARPaymentPanel } from "./APARPaymentPanel";
+import { BankReconciliationPanel } from "./BankReconciliationPanel";
+import { FinancialStatementsPanel } from "./FinancialStatementsPanel";
 
 interface TrialBalanceResp {
   total_debits: string;
@@ -20,7 +23,7 @@ export const FinancePage: React.FC = () => {
   const [journals, setJournals] = useState<JournalEntry[]>([]);
   const [invoices, setInvoices] = useState<FinancialInvoice[]>([]);
   const [tb, setTb] = useState<TrialBalanceResp | null>(null);
-  const [tab, setTab] = useState<"coa" | "journals" | "invoices" | "statements">("coa");
+  const [tab, setTab] = useState<"coa" | "journals" | "invoices" | "bank" | "statements">("coa");
   const [showNewJe, setShowNewJe] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [jeForm, setJeForm] = useState({
@@ -155,15 +158,15 @@ export const FinancePage: React.FC = () => {
         </form>
       )}
 
-      <div className="flex gap-2 border-b border-slate-200 pb-2 text-xs font-medium">
-        {(["coa", "journals", "invoices", "statements"] as const).map((t) => (
+      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-2 text-xs font-medium">
+        {(["coa", "journals", "invoices", "bank", "statements"] as const).map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => setTab(t)}
             className={`rounded px-3 py-1.5 capitalize ${tab === t ? "bg-enterprise-600 text-white" : "text-slate-600 hover:bg-slate-200"}`}
           >
-            {t === "coa" ? "Chart of Accounts" : t === "invoices" ? "AP / AR Invoices" : t === "statements" ? "Trial Balance" : "General Ledger Journals"}
+            {t === "coa" ? "Chart of Accounts" : t === "invoices" ? "AP / AR & Payments" : t === "bank" ? "Banking & Rec" : t === "statements" ? "Financial Statements" : "General Ledger Journals"}
           </button>
         ))}
       </div>
@@ -175,10 +178,16 @@ export const FinancePage: React.FC = () => {
         <DataTable rows={journals} columns={jeCols} getRowKey={(r) => r.id} searchFields={(r) => `${r.entry_number} ${r.description}`} filterKey={(r) => r.status} />
       )}
       {tab === "invoices" && (
-        <DataTable rows={invoices} columns={invCols} getRowKey={(r) => r.id} searchFields={(r) => `${r.invoice_number} ${r.counterparty_name}`} filterKey={(r) => r.status} />
+        <div className="space-y-4">
+          <APARPaymentPanel invoices={invoices} onUpdated={() => void load()} />
+          <DataTable rows={invoices} columns={invCols} getRowKey={(r) => r.id} searchFields={(r) => `${r.invoice_number} ${r.counterparty_name}`} filterKey={(r) => r.status} />
+        </div>
       )}
+      {tab === "bank" && <BankReconciliationPanel accounts={accounts} />}
       {tab === "statements" && tb && (
-        <div className="erp-card overflow-x-auto p-4">
+        <div className="space-y-4">
+          <FinancialStatementsPanel />
+          <div className="erp-card overflow-x-auto p-4">
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
             <thead className="bg-slate-50 font-semibold uppercase text-slate-600">
               <tr>
@@ -203,6 +212,7 @@ export const FinancePage: React.FC = () => {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </div>
