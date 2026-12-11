@@ -5,6 +5,7 @@ import { PageHeader } from "../../components/PageHeader";
 import { StatusBadge } from "../../components/StatusBadge";
 import { api } from "../../services/apiClient";
 import type { Branch, Company } from "../../types/erp";
+import { HierarchyTreePanel } from "./HierarchyTreePanel";
 
 interface FiscalYearItem {
   id: string;
@@ -20,7 +21,7 @@ export const OrganizationPage: React.FC = () => {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [branches, setBranches] = useState<Branch[]>([]);
   const [fiscalYears, setFiscalYears] = useState<FiscalYearItem[]>([]);
-  const [tab, setTab] = useState<"companies" | "branches" | "fiscal">("companies");
+  const [tab, setTab] = useState<"companies" | "branches" | "fiscal" | "hierarchy">("companies");
   const [showNewCompany, setShowNewCompany] = useState(false);
   const [form, setForm] = useState({ code: "", name: "", legal_name: "", base_currency: "USD", country_code: "US", city: "" });
 
@@ -103,17 +104,19 @@ export const OrganizationPage: React.FC = () => {
       )}
 
       <div className="flex gap-2 border-b border-slate-200 pb-2 text-xs font-medium">
-        {(["companies", "branches", "fiscal"] as const).map((t) => (
+        {(["companies", "branches", "fiscal", "hierarchy"] as const).map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => setTab(t)}
             className={`rounded px-3 py-1.5 capitalize ${tab === t ? "bg-enterprise-600 text-white" : "text-slate-600 hover:bg-slate-200"}`}
           >
-            {t === "fiscal" ? "Fiscal Years & Period Locks" : t}
+            {t === "fiscal" ? "Fiscal Years & Period Locks" : t === "hierarchy" ? "Hierarchy & FX Converter" : t}
           </button>
         ))}
       </div>
+
+      {tab === "hierarchy" && <HierarchyTreePanel />}
 
       {tab === "companies" && (
         <DataTable
