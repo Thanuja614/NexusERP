@@ -1,6 +1,11 @@
 """Central model metadata registry for Alembic and test schema provisioning."""
 
 from app.db.mixins import Base
+from app.modules.ai.models import (  # noqa: F401
+    AIAnomalyAlert,
+    AIInsightLog,
+    AIPredictionRecord,
+)
 from app.modules.finance.models import (  # noqa: F401
     Account,
     BankAccount,
