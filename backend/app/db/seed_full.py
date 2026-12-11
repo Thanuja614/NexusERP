@@ -13,7 +13,6 @@ from sqlalchemy.orm import Session
 from app.core.tenancy import TenantContext
 from app.db.seed import seed_phase1_sample_enterprise
 from app.modules.enterprise.models import FixedAsset, KnowledgeArticle, LogisticsShipment
-from app.modules.iam.models import User
 from app.modules.finance.ap_ar_service import FinanceOperationsService
 from app.modules.finance.ledger_service import GeneralLedgerService
 from app.modules.finance.schemas import BankAccountCreate, JournalEntryCreate, JournalLineInput
@@ -25,6 +24,7 @@ from app.modules.hrm.schemas import (
     SalaryStructureCreate,
 )
 from app.modules.hrm.service import HRMService
+from app.modules.iam.models import User
 from app.modules.inventory.schemas import (
     CategoryCreate,
     InventoryItemCreate,
@@ -32,7 +32,12 @@ from app.modules.inventory.schemas import (
     WarehouseCreate,
 )
 from app.modules.inventory.service import InventoryService
-from app.modules.manufacturing.schemas import BOMComponentInput, BOMCreate, WorkCenterCreate, WorkOrderCreate
+from app.modules.manufacturing.schemas import (
+    BOMComponentInput,
+    BOMCreate,
+    WorkCenterCreate,
+    WorkOrderCreate,
+)
 from app.modules.manufacturing.service import ManufacturingService
 from app.modules.organization.models import Branch, Company, Department, Organization
 from app.modules.procurement.schemas import POLineInput, PurchaseOrderCreate, VendorCreate
