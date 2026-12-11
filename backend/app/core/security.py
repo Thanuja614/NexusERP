@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import secrets
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import bcrypt
@@ -71,7 +71,7 @@ def create_access_token(
 ) -> tuple[str, str, datetime]:
     """Mint a signed JWT access token and return (token, jti, expires_at)."""
     cfg = settings or get_settings()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     expires_at = now + timedelta(minutes=cfg.ACCESS_TOKEN_EXPIRE_MINUTES)
     jti = str(uuid.uuid4())
     payload: dict[str, Any] = {
@@ -99,7 +99,7 @@ def create_refresh_token(
 ) -> tuple[str, str, datetime]:
     """Mint a signed JWT refresh token and return (token, jti, expires_at)."""
     cfg = settings or get_settings()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     expires_at = now + timedelta(days=cfg.REFRESH_TOKEN_EXPIRE_DAYS)
     jti = str(uuid.uuid4())
     payload: dict[str, Any] = {

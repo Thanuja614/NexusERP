@@ -77,8 +77,8 @@ from app.modules.inventory.models import (  # noqa: F401
     WarehouseZone,
 )
 from app.modules.manufacturing.models import (  # noqa: F401
-    BOMComponent,
     BillOfMaterials,
+    BOMComponent,
     QualityInspection,
     WorkCenter,
     WorkOrder,
