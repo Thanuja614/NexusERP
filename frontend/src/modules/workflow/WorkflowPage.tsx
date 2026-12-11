@@ -5,6 +5,7 @@ import { KpiMetric, PageHeader } from "../../components/PageHeader";
 import { StatusBadge } from "../../components/StatusBadge";
 import { api } from "../../services/apiClient";
 import type { WorkflowDefinition } from "../../types/erp";
+import { WorkflowDesignerPanel } from "./WorkflowDesignerPanel";
 
 interface PendingTask {
   id: string;
@@ -70,6 +71,8 @@ export const WorkflowPage: React.FC = () => {
         <KpiMetric label="Pending Approvals" value={tasks.length} />
         <KpiMetric label="Active Rules" value={defs.filter((d) => d.is_active).length} />
       </div>
+
+      <WorkflowDesignerPanel onCreated={() => void load()} />
 
       <h2 className="text-sm font-semibold text-slate-800">My Approval Inbox</h2>
       <DataTable rows={tasks} columns={taskCols} getRowKey={(r) => r.id} />
