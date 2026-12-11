@@ -7,6 +7,9 @@ import { RecordDrawer } from "../../components/RecordDrawer";
 import { StatusBadge } from "../../components/StatusBadge";
 import { api } from "../../services/apiClient";
 import type { Employee } from "../../types/erp";
+import { ESSPortalPanel } from "./ESSPortalPanel";
+import { PayrollWizardPanel } from "./PayrollWizardPanel";
+import { RecruitmentTrainingPanel } from "./RecruitmentTrainingPanel";
 
 interface LeaveReq {
   id: string;
@@ -36,7 +39,7 @@ export const HRMPage: React.FC = () => {
   const [runs, setRuns] = useState<PayrollRun[]>([]);
   const [selectedEmp, setSelectedEmp] = useState<Employee | null>(null);
   const [showNewEmp, setShowNewEmp] = useState(false);
-  const [tab, setTab] = useState<"employees" | "leave" | "payroll">("employees");
+  const [tab, setTab] = useState<"employees" | "leave" | "payroll" | "ats" | "ess">("employees");
   const [empForm, setEmpForm] = useState({
     employee_code: "",
     first_name: "",
@@ -167,15 +170,15 @@ export const HRMPage: React.FC = () => {
         </form>
       )}
 
-      <div className="flex gap-2 border-b border-slate-200 pb-2 text-xs font-medium">
-        {(["employees", "leave", "payroll"] as const).map((t) => (
+      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-2 text-xs font-medium">
+        {(["employees", "leave", "payroll", "ats", "ess"] as const).map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => setTab(t)}
             className={`rounded px-3 py-1.5 capitalize ${tab === t ? "bg-enterprise-600 text-white" : "text-slate-600 hover:bg-slate-200"}`}
           >
-            {t === "leave" ? "Leave Management" : t === "payroll" ? "Payroll Runs" : "Employee Directory"}
+            {t === "leave" ? "Leave Management" : t === "payroll" ? "Payroll Runs" : t === "ats" ? "ATS & Training" : t === "ess" ? "Self-Service (ESS)" : "Employee Directory"}
           </button>
         ))}
       </div>
@@ -191,7 +194,14 @@ export const HRMPage: React.FC = () => {
         />
       )}
       {tab === "leave" && <DataTable rows={leaves} columns={leaveCols} getRowKey={(r) => r.id} filterKey={(r) => r.status} />}
-      {tab === "payroll" && <DataTable rows={runs} columns={payrollCols} getRowKey={(r) => r.id} />}
+      {tab === "payroll" && (
+        <div className="space-y-4">
+          <PayrollWizardPanel onRunGenerated={() => void load()} />
+          <DataTable rows={runs} columns={payrollCols} getRowKey={(r) => r.id} />
+        </div>
+      )}
+      {tab === "ats" && <RecruitmentTrainingPanel />}
+      {tab === "ess" && <ESSPortalPanel />}
 
       <RecordDrawer
         open={Boolean(selectedEmp)}
