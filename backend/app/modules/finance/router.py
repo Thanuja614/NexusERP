@@ -6,13 +6,14 @@ import uuid
 from datetime import date
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.tenancy import TenantContext
 from app.db.session import get_db
 from app.modules.finance.ap_ar_service import FinanceOperationsService
+from app.modules.finance.export_service import AccountingExportService
 from app.modules.finance.ledger_service import GeneralLedgerService
 from app.modules.finance.models import (
     Account,
@@ -372,3 +373,34 @@ def get_cash_flow(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     return GeneralLedgerService(db).cash_flow_statement(tenant, company_id, start_date, end_date)
+
+
+@router.get("/exports/trial-balance.csv")
+def export_trial_balance_csv(
+    company_id: uuid.UUID = Query(...),
+    as_of_date: date | None = None,
+    tenant: TenantContext = Depends(require_permissions("finance.coa:read")),
+    db: Session = Depends(get_db),
+) -> Response:
+    csv_text = AccountingExportService(db).export_trial_balance_csv(tenant, company_id, as_of_date=as_of_date)
+    return Response(
+        content=csv_text,
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="trial_balance.csv"'},
+    )
+
+
+@router.get("/exports/general-ledger.csv")
+def export_general_ledger_csv(
+    company_id: uuid.UUID = Query(...),
+    start_date: date = Query(...),
+    end_date: date = Query(...),
+    tenant: TenantContext = Depends(require_permissions("finance.coa:read")),
+    db: Session = Depends(get_db),
+) -> Response:
+    csv_text = AccountingExportService(db).export_general_ledger_csv(tenant, company_id, start_date, end_date)
+    return Response(
+        content=csv_text,
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="general_ledger.csv"'},
+    )
