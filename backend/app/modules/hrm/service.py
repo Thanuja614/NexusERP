@@ -850,8 +850,8 @@ class HRMService:
                 "status": emp.status,
             },
             "leave_requests": [
-                {"id": str(l.id), "start_date": str(l.start_date), "end_date": str(l.end_date), "status": l.status}
-                for l in leaves
+                {"id": str(lv.id), "start_date": str(lv.start_date), "end_date": str(lv.end_date), "status": lv.status}
+                for lv in leaves
             ],
             "payslips": [
                 {"id": str(p.id), "gross_pay": str(p.gross_pay), "net_pay": str(p.net_pay)}

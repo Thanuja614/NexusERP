@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.tenancy import TenantContext
 from app.db.session import get_db
 from app.modules.iam.dependencies import require_permissions
+from app.modules.inventory.abc_xyz_service import InventoryABCXYZService
 from app.modules.inventory.models import (
     InventoryItem,
     ProductCategory,
@@ -31,7 +32,6 @@ from app.modules.inventory.schemas import (
     WarehouseCreate,
     WarehouseResponse,
 )
-from app.modules.inventory.abc_xyz_service import InventoryABCXYZService
 from app.modules.inventory.service import InventoryService
 
 router = APIRouter(prefix="/inventory", tags=["Inventory & Warehouse"])

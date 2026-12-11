@@ -18,8 +18,8 @@ from app.modules.inventory.models import InventoryItem, StockLevel
 from app.modules.inventory.schemas import StockAdjustmentRequest
 from app.modules.inventory.service import InventoryService
 from app.modules.manufacturing.models import (
-    BOMComponent,
     BillOfMaterials,
+    BOMComponent,
     QualityInspection,
     WorkCenter,
     WorkOrder,

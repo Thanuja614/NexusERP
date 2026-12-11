@@ -15,12 +15,12 @@ from app.db.session import get_db
 from app.modules.iam.dependencies import require_permissions
 from app.modules.sales_crm.models import (
     Customer,
-    CustomerCommunication,
     Opportunity,
     SalesLead,
     SalesOrder,
     SalesQuotation,
 )
+from app.modules.sales_crm.rfm_service import CustomerRFMService
 from app.modules.sales_crm.schemas import (
     CommunicationCreate,
     CustomerCreate,
@@ -32,7 +32,6 @@ from app.modules.sales_crm.schemas import (
     SalesOrderResponse,
     SalesTargetCreate,
 )
-from app.modules.sales_crm.rfm_service import CustomerRFMService
 from app.modules.sales_crm.service import SalesCRMService
 
 router = APIRouter(prefix="/sales", tags=["Sales & CRM"])

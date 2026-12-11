@@ -14,7 +14,12 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.tenancy import TenantContext
 from app.db.session import get_db
 from app.modules.iam.dependencies import require_permissions
-from app.modules.manufacturing.models import BillOfMaterials, QualityInspection, WorkCenter, WorkOrder
+from app.modules.manufacturing.models import (
+    BillOfMaterials,
+    QualityInspection,
+    WorkCenter,
+    WorkOrder,
+)
 from app.modules.manufacturing.schemas import (
     BOMCreate,
     QualityInspectionCreate,

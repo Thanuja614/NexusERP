@@ -292,8 +292,8 @@ class InventoryService:
                 stmt = stmt.order_by(StockLevel.created_at.asc())
             levels = list(self.db.scalars(stmt).all())
 
-            total_on_hand = sum((Decimal(l.quantity_on_hand) for l in levels), Decimal("0.000"))
-            total_reserved = sum((Decimal(l.quantity_reserved) for l in levels), Decimal("0.000"))
+            total_on_hand = sum((Decimal(lvl.quantity_on_hand) for lvl in levels), Decimal("0.000"))
+            total_reserved = sum((Decimal(lvl.quantity_reserved) for lvl in levels), Decimal("0.000"))
             total_available = total_on_hand - total_reserved
             if total_on_hand < issue_qty:
                 raise InsufficientStockError(
@@ -360,7 +360,7 @@ class InventoryService:
                 .order_by(StockLevel.created_at.asc())
             ).all()
         )
-        total_avail = sum((Decimal(l.quantity_on_hand - l.quantity_reserved) for l in levels), Decimal("0.000"))
+        total_avail = sum((Decimal(lvl.quantity_on_hand - lvl.quantity_reserved) for lvl in levels), Decimal("0.000"))
         if total_avail < quantity:
             raise InsufficientStockError(
                 f"Insufficient available stock to reserve {quantity} units (available: {total_avail})."

@@ -36,7 +36,6 @@ from app.modules.sales_crm.schemas import (
     OpportunityCreate,
     QuotationCreate,
     SalesOrderCreate,
-    SalesOrderLineInput,
     SalesTargetCreate,
 )
 

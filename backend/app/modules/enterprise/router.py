@@ -26,10 +26,8 @@ from app.modules.enterprise.models import (
     FleetVehicle,
     KnowledgeArticle,
     LogisticsShipment,
-    LoyaltyAccount,
     MaintenanceOrder,
     ReportTemplate,
-    SubscriptionPlan,
 )
 from app.modules.enterprise.service import EnterpriseOperationsService
 from app.modules.iam.dependencies import get_current_tenant, require_permissions

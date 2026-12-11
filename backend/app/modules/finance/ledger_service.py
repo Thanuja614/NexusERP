@@ -261,8 +261,8 @@ class GeneralLedgerService:
         FiscalAndCurrencyService(self.db).assert_posting_date_open(
             tenant.organization_id, entry.company_id, entry.posting_date
         )
-        total_dr = sum((Decimal(l.debit) for l in entry.lines), Decimal("0.00"))
-        total_cr = sum((Decimal(l.credit) for l in entry.lines), Decimal("0.00"))
+        total_dr = sum((Decimal(line.debit) for line in entry.lines), Decimal("0.00"))
+        total_cr = sum((Decimal(line.credit) for line in entry.lines), Decimal("0.00"))
         if total_dr != total_cr or total_dr <= 0:
             raise AccountingImbalanceError("Cannot post unbalanced or zero-value journal entry.")
         entry.status = "POSTED"

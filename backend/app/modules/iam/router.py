@@ -12,7 +12,14 @@ from app.core.exceptions import AuthenticationError
 from app.core.tenancy import TenantContext
 from app.db.session import get_db
 from app.modules.iam.dependencies import get_current_tenant, get_current_user, require_permissions
-from app.modules.iam.models import Role, RolePermission, Permission, SecurityAuditLog, User, UserSession
+from app.modules.iam.models import (
+    Permission,
+    Role,
+    RolePermission,
+    SecurityAuditLog,
+    User,
+    UserSession,
+)
 from app.modules.iam.schemas import (
     ChangePasswordRequest,
     LoginRequest,

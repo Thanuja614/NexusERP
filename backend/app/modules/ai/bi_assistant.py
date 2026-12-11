@@ -18,7 +18,6 @@ from app.modules.ai.models import AIInsightLog
 from app.modules.finance.ledger_service import GeneralLedgerService
 from app.modules.finance.models import FinancialInvoice
 from app.modules.hrm.models import Employee, LeaveRequest, PayrollRun
-from app.modules.inventory.models import InventoryItem, StockLevel
 from app.modules.inventory.service import InventoryService
 from app.modules.procurement.models import PurchaseOrder, Vendor
 from app.modules.sales_crm.models import Opportunity, SalesOrder
@@ -237,25 +236,24 @@ class LocalBIIntelligenceAssistant:
             else:
                 sections.append("HR metrics omitted: user lacks 'hrm.employee:read' authorization.")
 
-        if intent in {"PROCUREMENT_VENDORS", "EXECUTIVE_OVERVIEW"}:
-            if self._can_read(tenant, "procurement.pr:create"):
-                vendor_count = self.db.scalar(
-                    select(func.count(Vendor.id)).where(
-                        Vendor.organization_id == tenant.organization_id, Vendor.is_deleted.is_(False)
-                    )
-                ) or 0
-                po_spend = self.db.scalar(
-                    select(func.coalesce(func.sum(PurchaseOrder.total_amount), 0)).where(
-                        PurchaseOrder.organization_id == tenant.organization_id, PurchaseOrder.is_deleted.is_(False)
-                    )
-                ) or Decimal("0.00")
-                supporting_data["procurement"] = {
-                    "vendor_count": int(vendor_count),
-                    "total_po_spend": str(Decimal(str(po_spend)).quantize(Decimal("0.01"))),
-                }
-                sections.append(
-                    f"Procurement: {vendor_count} approved vendor(s) with total PO volume of {supporting_data['procurement']['total_po_spend']}."
+        if intent in {"PROCUREMENT_VENDORS", "EXECUTIVE_OVERVIEW"} and self._can_read(tenant, "procurement.pr:create"):
+            vendor_count = self.db.scalar(
+                select(func.count(Vendor.id)).where(
+                    Vendor.organization_id == tenant.organization_id, Vendor.is_deleted.is_(False)
                 )
+            ) or 0
+            po_spend = self.db.scalar(
+                select(func.coalesce(func.sum(PurchaseOrder.total_amount), 0)).where(
+                    PurchaseOrder.organization_id == tenant.organization_id, PurchaseOrder.is_deleted.is_(False)
+                )
+            ) or Decimal("0.00")
+            supporting_data["procurement"] = {
+                "vendor_count": int(vendor_count),
+                "total_po_spend": str(Decimal(str(po_spend)).quantize(Decimal("0.01"))),
+            }
+            sections.append(
+                f"Procurement: {vendor_count} approved vendor(s) with total PO volume of {supporting_data['procurement']['total_po_spend']}."
+            )
 
         summary = " ".join(sections) if sections else "No authorized metrics available for your current role."
         log_row = AIInsightLog(
