@@ -32,6 +32,7 @@ from app.modules.sales_crm.schemas import (
     SalesOrderResponse,
     SalesTargetCreate,
 )
+from app.modules.sales_crm.rfm_service import CustomerRFMService
 from app.modules.sales_crm.service import SalesCRMService
 
 router = APIRouter(prefix="/sales", tags=["Sales & CRM"])
@@ -240,3 +241,12 @@ def get_sales_analytics(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     return SalesCRMService(db).sales_analytics(tenant)
+
+
+@router.get("/analytics/rfm")
+def get_rfm_segmentation(
+    as_of_date: date | None = None,
+    tenant: TenantContext = Depends(require_permissions("sales.crm:read")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return CustomerRFMService(db).compute_rfm_segmentation(tenant, as_of_date=as_of_date)
