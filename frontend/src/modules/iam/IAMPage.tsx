@@ -4,6 +4,7 @@ import { PageHeader } from "../../components/PageHeader";
 import { StatusBadge } from "../../components/StatusBadge";
 import { api } from "../../services/apiClient";
 import type { UserProfile } from "../../types/erp";
+import { RoleBuilderPanel } from "./RoleBuilderPanel";
 
 interface RoleItem {
   id: string;
@@ -28,17 +29,19 @@ export const IAMPage: React.FC = () => {
   const [audits, setAudits] = useState<AuditEntry[]>([]);
   const [tab, setTab] = useState<"users" | "roles" | "audit">("users");
 
+  const loadIam = async () => {
+    const [u, r, a] = await Promise.all([
+      api.get<UserProfile[]>("/iam/users").catch(() => []),
+      api.get<RoleItem[]>("/iam/roles").catch(() => []),
+      api.get<AuditEntry[]>("/iam/audit-logs").catch(() => []),
+    ]);
+    setUsers(u);
+    setRoles(r);
+    setAudits(a);
+  };
+
   useEffect(() => {
-    void (async () => {
-      const [u, r, a] = await Promise.all([
-        api.get<UserProfile[]>("/iam/users").catch(() => []),
-        api.get<RoleItem[]>("/iam/roles").catch(() => []),
-        api.get<AuditEntry[]>("/iam/audit-logs").catch(() => []),
-      ]);
-      setUsers(u);
-      setRoles(r);
-      setAudits(a);
-    })();
+    void loadIam();
   }, []);
 
   const userCols: ColumnDef<UserProfile>[] = [
@@ -79,7 +82,10 @@ export const IAMPage: React.FC = () => {
       </div>
 
       {tab === "users" && (
-        <DataTable rows={users} columns={userCols} getRowKey={(r) => r.id} searchFields={(r) => `${r.username} ${r.full_name} ${r.email}`} />
+        <div className="space-y-4">
+          <RoleBuilderPanel onCreated={() => void loadIam()} />
+          <DataTable rows={users} columns={userCols} getRowKey={(r) => r.id} searchFields={(r) => `${r.username} ${r.full_name} ${r.email}`} />
+        </div>
       )}
 
       {tab === "roles" && (
