@@ -56,6 +56,13 @@ from app.modules.inventory.models import (  # noqa: F401
     Warehouse,
     WarehouseZone,
 )
+from app.modules.manufacturing.models import (  # noqa: F401
+    BOMComponent,
+    BillOfMaterials,
+    QualityInspection,
+    WorkCenter,
+    WorkOrder,
+)
 from app.modules.organization.models import (  # noqa: F401
     AccountingPeriod,
     Branch,
@@ -84,6 +91,13 @@ from app.modules.products.models import (  # noqa: F401
     ProductMaster,
     ProductVariant,
 )
+from app.modules.projects.models import (  # noqa: F401
+    Project,
+    ProjectAllocation,
+    ProjectExpense,
+    ProjectMilestone,
+    ProjectTask,
+)
 from app.modules.sales_crm.models import (  # noqa: F401
     Customer,
     CustomerCommunication,
@@ -93,6 +107,11 @@ from app.modules.sales_crm.models import (  # noqa: F401
     SalesOrderLine,
     SalesQuotation,
     SalesTarget,
+)
+from app.modules.support.models import (  # noqa: F401
+    SLAPolicy,
+    SupportTicket,
+    TicketComment,
 )
 
 __all__ = ["Base"]
