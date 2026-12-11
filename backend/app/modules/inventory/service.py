@@ -256,16 +256,15 @@ class InventoryService:
                         raise InsufficientStockError(f"Serial '{sc}' is not available in stock.")
                     sn.status = "ISSUED"
 
-        level = self._get_or_create_stock_level(
-            tenant, item.id, wh.id, batch_id, wh.company_id, is_sample_data=is_sample_data
-        )
-        effective_cost = (
-            payload.unit_cost
-            if payload.unit_cost is not None
-            else (level.weighted_avg_cost if level.weighted_avg_cost > 0 else item.standard_cost)
-        )
-
         if payload.quantity_delta > 0:
+            level = self._get_or_create_stock_level(
+                tenant, item.id, wh.id, batch_id, wh.company_id, is_sample_data=is_sample_data
+            )
+            effective_cost = (
+                payload.unit_cost
+                if payload.unit_cost is not None
+                else (level.weighted_avg_cost if level.weighted_avg_cost > 0 else item.standard_cost)
+            )
             old_val = level.quantity_on_hand * level.weighted_avg_cost
             add_val = payload.quantity_delta * effective_cost
             new_qty = level.quantity_on_hand + payload.quantity_delta
@@ -276,23 +275,54 @@ class InventoryService:
             )
             level.quantity_on_hand = new_qty
             item.standard_cost = level.weighted_avg_cost
+            total_cost = (payload.quantity_delta * effective_cost).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
         else:
             issue_qty = abs(payload.quantity_delta)
-            available = level.quantity_on_hand - level.quantity_reserved
-            if level.quantity_on_hand < issue_qty:
-                raise InsufficientStockError(
-                    f"Insufficient stock for SKU '{item.sku}' in warehouse '{wh.code}': on hand {level.quantity_on_hand}, requested {issue_qty}."
-                )
-            if payload.source_module != "SALES_DELIVERY" and available < issue_qty:
-                raise InsufficientStockError(
-                    f"Stock for SKU '{item.sku}' is reserved: unreserved available {available}, requested {issue_qty}."
-                )
-            level.quantity_on_hand -= issue_qty
-            effective_cost = level.weighted_avg_cost or item.standard_cost
+            stmt = select(StockLevel).where(
+                StockLevel.organization_id == tenant.organization_id,
+                StockLevel.item_id == item.id,
+                StockLevel.warehouse_id == wh.id,
+                StockLevel.quantity_on_hand > 0,
+            )
+            if batch_id is not None:
+                stmt = stmt.where(StockLevel.batch_id == batch_id)
+            else:
+                stmt = stmt.order_by(StockLevel.created_at.asc())
+            levels = list(self.db.scalars(stmt).all())
 
-        total_cost = (abs(payload.quantity_delta) * effective_cost).quantize(
-            Decimal("0.01"), rounding=ROUND_HALF_UP
-        )
+            total_on_hand = sum((Decimal(l.quantity_on_hand) for l in levels), Decimal("0.000"))
+            total_reserved = sum((Decimal(l.quantity_reserved) for l in levels), Decimal("0.000"))
+            total_available = total_on_hand - total_reserved
+            if total_on_hand < issue_qty:
+                raise InsufficientStockError(
+                    f"Insufficient stock for SKU '{item.sku}' in warehouse '{wh.code}': on hand {total_on_hand}, requested {issue_qty}."
+                )
+            if payload.source_module != "SALES_DELIVERY" and total_available < issue_qty:
+                raise InsufficientStockError(
+                    f"Stock for SKU '{item.sku}' is reserved: unreserved available {total_available}, requested {issue_qty}."
+                )
+
+            remaining_to_deduct = issue_qty
+            accum_cost = Decimal("0.00")
+            consumed_batch_id = batch_id
+            for lvl in levels:
+                if remaining_to_deduct <= 0:
+                    break
+                take = min(Decimal(lvl.quantity_on_hand), remaining_to_deduct)
+                lvl.quantity_on_hand -= take
+                if payload.source_module == "SALES_DELIVERY" and lvl.quantity_reserved > 0:
+                    lvl.quantity_reserved = max(Decimal("0.000"), lvl.quantity_reserved - take)
+                unit_c = lvl.weighted_avg_cost or item.standard_cost
+                accum_cost += take * unit_c
+                if consumed_batch_id is None and lvl.batch_id is not None:
+                    consumed_batch_id = lvl.batch_id
+                remaining_to_deduct -= take
+
+            batch_id = consumed_batch_id
+            effective_cost = (accum_cost / issue_qty).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+            total_cost = accum_cost.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         movement = StockMovement(
             organization_id=tenant.organization_id,
             company_id=wh.company_id,
@@ -318,33 +348,59 @@ class InventoryService:
     def reserve_stock(
         self, tenant: TenantContext, item_id: uuid.UUID, warehouse_id: uuid.UUID, quantity: Decimal
     ) -> StockLevel:
-        level = self.db.scalar(
-            select(StockLevel).where(
-                StockLevel.organization_id == tenant.organization_id,
-                StockLevel.item_id == item_id,
-                StockLevel.warehouse_id == warehouse_id,
-            )
+        levels = list(
+            self.db.scalars(
+                select(StockLevel)
+                .where(
+                    StockLevel.organization_id == tenant.organization_id,
+                    StockLevel.item_id == item_id,
+                    StockLevel.warehouse_id == warehouse_id,
+                    StockLevel.quantity_on_hand > StockLevel.quantity_reserved,
+                )
+                .order_by(StockLevel.created_at.asc())
+            ).all()
         )
-        if level is None or (level.quantity_on_hand - level.quantity_reserved) < quantity:
-            avail = Decimal("0.000") if level is None else (level.quantity_on_hand - level.quantity_reserved)
-            raise InsufficientStockError(f"Insufficient available stock to reserve {quantity} units (available: {avail}).")
-        level.quantity_reserved += quantity
+        total_avail = sum((Decimal(l.quantity_on_hand - l.quantity_reserved) for l in levels), Decimal("0.000"))
+        if total_avail < quantity:
+            raise InsufficientStockError(
+                f"Insufficient available stock to reserve {quantity} units (available: {total_avail})."
+            )
+        remaining = quantity
+        last_level = levels[0]
+        for lvl in levels:
+            if remaining <= 0:
+                break
+            avail = lvl.quantity_on_hand - lvl.quantity_reserved
+            take = min(avail, remaining)
+            lvl.quantity_reserved += take
+            remaining -= take
+            last_level = lvl
         self.db.flush()
-        return level
+        return last_level
 
     def release_reservation(
         self, tenant: TenantContext, item_id: uuid.UUID, warehouse_id: uuid.UUID, quantity: Decimal
     ) -> None:
-        level = self.db.scalar(
-            select(StockLevel).where(
-                StockLevel.organization_id == tenant.organization_id,
-                StockLevel.item_id == item_id,
-                StockLevel.warehouse_id == warehouse_id,
-            )
+        levels = list(
+            self.db.scalars(
+                select(StockLevel)
+                .where(
+                    StockLevel.organization_id == tenant.organization_id,
+                    StockLevel.item_id == item_id,
+                    StockLevel.warehouse_id == warehouse_id,
+                    StockLevel.quantity_reserved > 0,
+                )
+                .order_by(StockLevel.created_at.asc())
+            ).all()
         )
-        if level is not None:
-            level.quantity_reserved = max(Decimal("0.000"), level.quantity_reserved - quantity)
-            self.db.flush()
+        remaining = quantity
+        for lvl in levels:
+            if remaining <= 0:
+                break
+            release = min(lvl.quantity_reserved, remaining)
+            lvl.quantity_reserved -= release
+            remaining -= release
+        self.db.flush()
 
     def create_transfer(
         self, tenant: TenantContext, payload: StockTransferCreate
@@ -360,22 +416,32 @@ class InventoryService:
 
         serialized_items = []
         for line in payload.items:
+            req_batch_num = None
+            if line.batch_id is not None:
+                b_obj = self.db.get(StockBatch, line.batch_id)
+                req_batch_num = b_obj.batch_number if b_obj else None
             mv = self.adjust_stock(
                 tenant,
                 StockAdjustmentRequest(
                     item_id=line.item_id,
                     warehouse_id=from_wh.id,
                     quantity_delta=-line.quantity,
+                    batch_number=req_batch_num,
                     movement_type="ISSUE",
                     source_module="STOCK_TRANSFER_OUT",
                     reference_number=payload.transfer_number,
                 ),
             )
+            out_batch_num = req_batch_num
+            if out_batch_num is None and mv.batch_id is not None:
+                b_obj = self.db.get(StockBatch, mv.batch_id)
+                out_batch_num = b_obj.batch_number if b_obj else None
             serialized_items.append(
                 {
                     "item_id": str(line.item_id),
                     "quantity": str(line.quantity),
                     "unit_cost": str(mv.unit_cost),
+                    "batch_number": out_batch_num,
                 }
             )
 
@@ -411,6 +477,7 @@ class InventoryService:
                     warehouse_id=transfer.to_warehouse_id,
                     quantity_delta=Decimal(line["quantity"]),
                     unit_cost=Decimal(line["unit_cost"]),
+                    batch_number=line.get("batch_number"),
                     movement_type="RECEIPT",
                     source_module="STOCK_TRANSFER_IN",
                     reference_number=transfer.transfer_number,
