@@ -9,6 +9,8 @@ from app.modules.inventory.router import router as inventory_router
 from app.modules.organization.fiscal_router import router as org_fiscal_router
 from app.modules.organization.router import router as org_router
 from app.modules.procurement.router import router as procurement_router
+from app.modules.products.router import router as products_router
+from app.modules.sales_crm.router import router as sales_crm_router
 
 api_v1_router = APIRouter()
 api_v1_router.include_router(iam_router)
@@ -18,3 +20,5 @@ api_v1_router.include_router(hrm_router)
 api_v1_router.include_router(finance_router)
 api_v1_router.include_router(inventory_router)
 api_v1_router.include_router(procurement_router)
+api_v1_router.include_router(products_router)
+api_v1_router.include_router(sales_crm_router)

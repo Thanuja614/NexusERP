@@ -77,5 +77,22 @@ from app.modules.procurement.models import (  # noqa: F401
     VendorContract,
     VendorQuotation,
 )
+from app.modules.products.models import (  # noqa: F401
+    DiscountRule,
+    PriceList,
+    ProductBundleItem,
+    ProductMaster,
+    ProductVariant,
+)
+from app.modules.sales_crm.models import (  # noqa: F401
+    Customer,
+    CustomerCommunication,
+    Opportunity,
+    SalesLead,
+    SalesOrder,
+    SalesOrderLine,
+    SalesQuotation,
+    SalesTarget,
+)
 
 __all__ = ["Base"]
